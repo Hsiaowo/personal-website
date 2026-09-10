@@ -2,7 +2,9 @@
 
 This portfolio presents Howard's embedded systems, hardware design, robotics, and web-development work.
 
-Site address: https://howard-engineering.d-x-w-2050.chatgpt.site
+Public site: https://hsiaowo.github.io/personal-website/
+
+Source repository: https://github.com/Hsiaowo/personal-website
 
 ## Workflow
 
@@ -11,8 +13,8 @@ Site address: https://howard-engineering.d-x-w-2050.chatgpt.site
 3. **Preview locally.** From this folder, run `npm install` on a fresh checkout, then `npm run dev`. Open the Local URL printed in the terminal.
 4. **Review the changes.** Read the copy, check the email and profile links, and review the narrow-screen layout. Confirm any achievements or measurements are supported.
 5. **Build.** Run `npm run build`. Resolve errors before publishing.
-6. **Publish an update.** Ask Codex in this project: “Publish the latest version of my portfolio to the existing public site.” Codex uses the site recorded in `.openai/hosting.json`, saves the exact source, packages the build, and publishes it to the same address.
-7. **Verify the live result.** Open the published URL and check that the revised content is present.
+6. **Publish an update.** Commit the change and push the `main` branch to GitHub. The Pages workflow builds and publishes the static site automatically. You can also ask Codex in this project to publish the latest version.
+7. **Verify the live result.** Check the GitHub Actions run, then open the public site and confirm that the revised content is present.
 
 ## File guide
 
@@ -23,11 +25,13 @@ Site address: https://howard-engineering.d-x-w-2050.chatgpt.site
 | `app/globals.css` | Colors, typography, layout, and responsive rules |
 | `app/layout.tsx` | Browser title, description, and favicon metadata |
 | `public/favicon.svg` | Initials icon |
+| `.github/workflows/deploy-pages.yml` | Automatic GitHub Pages build and deployment |
+| `scripts/prepare-github-pages.mjs` | Adjusts exported asset paths for the repository URL |
 | `.openai/hosting.json` | Existing Sites project connection; preserve its project ID |
 
 ## Implementation
 
-React and TypeScript with the generated Sites/Vinext project, deployed as a Cloudflare-compatible Worker. No database, account system, analytics, or contact-form backend is required. Contact links open the visitor's email application or your profile pages.
+React and TypeScript with the generated Sites/Vinext project. GitHub Actions exports it as static files and deploys them to GitHub Pages. No database, account system, analytics, or contact-form backend is required. Contact links open the visitor's email application or your profile pages.
 
 The source résumé's LinkedIn annotation points to `https://www.linkedin.com/in/howard-ding123`; that is the address used by the website. The original résumé PDF and phone number are not included in the site files.
 

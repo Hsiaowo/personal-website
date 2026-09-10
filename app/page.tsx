@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUpRight, Cpu, Radio, Activity, Mail } from 'lucide-react';
 import { profile, projects, experience, skills } from '@/lib/portfolio';
 
+export const dynamic = 'force-static';
+
 function SystemDiagram() {
   return (
     <div className="system-panel" role="img" aria-label="Smartwatch system: motion, temperature and optical sensors connect over I2C to an STM32F411 running FreeRTOS, with an LVGL display and BLE updates">
