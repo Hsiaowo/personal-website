@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T00:00:00Z",
+  "title": "Design System: Howard Ding portfolio",
+  "extensions": {
+    "colorMeta": {
+      "blue": { "role": "primary", "displayName": "Optical Blue" },
+      "yellow": { "role": "secondary", "displayName": "Butter Yellow" },
+      "lavender": { "role": "tertiary", "displayName": "Quiet Lavender" },
+      "navy": { "role": "neutral", "displayName": "Navy Ink" },
+      "paper": { "role": "neutral", "displayName": "Warm Paper" },
+      "muted-foreground": { "role": "neutral", "displayName": "Muted Slate" },
+      "border": { "role": "neutral", "displayName": "Pencil Rule" },
+      "on-dark-muted": { "role": "neutral", "displayName": "Light Slate" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Main Statement", "purpose": "Large Bricolage hero heading; responsive overrides are documented in DESIGN.md." },
+      "headline": { "displayName": "Section Heading", "purpose": "Balanced, tightly tracked section introductions." },
+      "title": { "displayName": "Project Title", "purpose": "Primary project spread titles." },
+      "body": { "displayName": "Reading Text", "purpose": "Hanken body copy and detailed engineering explanations." },
+      "label": { "displayName": "Supporting Label", "purpose": "Dates, technology lists, and supporting metadata." },
+      "link": { "displayName": "Action Label", "purpose": "Text links and build-note summaries." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "link-arrow", "value": "transform .25s ease", "purpose": "Move a text-link arrow by .15rem in both axes on hover." },
+      { "name": "disclosure-icon", "value": "transform .25s ease", "purpose": "Rotate the plus icon by 45deg when build notes open." },
+      { "name": "signal-time", "value": ".003 per rendered frame", "purpose": "Slow mathematical line deformation; draw intervals are at least 32ms." },
+      { "name": "signal-pointer", "value": ".04 interpolation per rendered frame", "purpose": "Ease toward the pointer tilt target." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Disable CSS transitions and animations, use automatic scrolling, and render still artwork with a disabled Still control." }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "min-width: 1600px" },
+      { "name": "intermediate", "value": "max-width: 1000px" },
+      { "name": "mobile", "value": "max-width: 700px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "text-link",
+      "description": "A ruled text action with a small directional arrow.",
+      "html": "<a class=\"ds-text-link\" href=\"#work\">Explore my work<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 5v14m-7-7 7 7 7-7\"/></svg></a>",
+      "css": ".ds-text-link{display:inline-flex;align-items:center;gap:1.4rem;padding:.5rem 0;border-bottom:1px solid currentColor;color:var(--navy,#172c3b);font:550 .9375rem/1.65 Hanken,sans-serif;text-decoration:none}.ds-text-link svg{transition:transform .25s ease}.ds-text-link:hover svg{transform:translate(.15rem,.15rem)}.ds-text-link:focus-visible{outline:3px solid var(--blue,#2549da);outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-text-link svg{transition:none}}"
+    },
+    {
+      "name": "Artwork Control",
+      "kind": "button",
+      "refersTo": "artwork-control",
+      "description": "Pause/play capsule beside the generative art caption; runtime state belongs to SignalArt.",
+      "html": "<button class=\"ds-art-control\" type=\"button\" aria-label=\"Pause artwork animation\" aria-pressed=\"false\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M6 4h4v16H6zM14 4h4v16h-4z\"/></svg><span>Pause</span></button>",
+      "css": ".ds-art-control{display:flex;align-items:center;gap:.4rem;padding:.55rem .8rem;font:400 .8125rem/1.65 Hanken,sans-serif;border:1px solid #829276;border-radius:2rem;background:var(--yellow,#e8eaa3);color:var(--navy,#172c3b);cursor:pointer}.ds-art-control:hover{background:var(--navy,#172c3b);color:var(--yellow,#e8eaa3)}.ds-art-control:focus-visible{outline:3px solid var(--blue,#2549da);outline-offset:5px}.ds-art-control:disabled{cursor:default;opacity:.7}"
+    },
+    {
+      "name": "Build Notes",
+      "kind": "custom",
+      "description": "Native disclosure with a ruled summary and rotating plus icon.",
+      "html": "<details class=\"ds-build-notes\"><summary>Inside the build<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></summary><div>Firmware contributions and implementation details.</div></details>",
+      "css": ".ds-build-notes{border-top:1px solid var(--border,#b6bdb8);color:var(--navy,#172c3b);font-family:Hanken,sans-serif}.ds-build-notes summary{list-style:none;cursor:pointer;padding:1rem 0;display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.9375rem;font-weight:550;line-height:1.65}.ds-build-notes summary::-webkit-details-marker{display:none}.ds-build-notes summary:hover{color:var(--blue,#2549da)}.ds-build-notes summary:focus-visible{outline:3px solid var(--blue,#2549da);outline-offset:5px}.ds-build-notes summary svg{transition:transform .25s ease;flex-shrink:0}.ds-build-notes[open] summary svg{transform:rotate(45deg)}.ds-build-notes>div{padding:.1rem 0 1rem;color:var(--muted-foreground,#53616b);font-size:.9375rem;line-height:1.65}@media(prefers-reduced-motion:reduce){.ds-build-notes summary svg{transition:none}}"
+    },
+    {
+      "name": "PCB Panel",
+      "kind": "card",
+      "refersTo": "pcb-panel",
+      "description": "Flat navy project field with yellow emphasis and light supporting copy.",
+      "html": "<article class=\"ds-pcb-panel\"><h3>A board.<br>Every connection<br><span>considered.</span></h3><p>PCB design &amp; hardware validation</p></article>",
+      "css": ".ds-pcb-panel{background:var(--navy,#172c3b);color:var(--paper,#f9f9f2);padding:3.3rem;border-radius:1rem}.ds-pcb-panel h3{margin:0;font:500 clamp(2.7rem,4.3vw,4rem)/1.05 Bricolage,sans-serif;letter-spacing:-.035em}.ds-pcb-panel h3 span{color:var(--yellow,#e8eaa3)}.ds-pcb-panel p{margin:.9rem 0 0;color:#b9c6ce;font:400 .8125rem/1.65 Hanken,sans-serif}.ds-pcb-panel :focus-visible{outline:3px solid var(--yellow,#e8eaa3);outline-offset:5px}@media(max-width:1000px){.ds-pcb-panel{padding:2rem}.ds-pcb-panel h3{font-size:2.8rem}}@media(max-width:700px){.ds-pcb-panel{padding:1.6rem}.ds-pcb-panel h3{font-size:2.5rem}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kinetic Print Portfolio",
+    "overview": "Broad, quiet color fields meet closely woven mathematical linework. Expressive display type and simple system drawings give firmware and embedded engineering an artistic presentation while keeping the work easy to read. This records the implemented surface direction rather than a separately selected brand name.",
+    "keyCharacteristics": ["Warm yellow and paper fields with optical blue emphasis", "Large Bricolage headings and readable Hanken text", "Open spreads, thin rules, and conceptual engineering diagrams", "Slow controllable motion with an accessible still state"],
+    "rules": [
+      { "name": "The Field Rule", "body": "Establish hierarchy with region-level color and readable foregrounds; use yellow focus outlines on dark panels.", "section": "colors" },
+      { "name": "The Reading Rule", "body": "Keep detailed engineering explanations in Hanken at a comfortable measure; reserve tight tracking and large Bricolage type for headings and short proof points.", "section": "typography" },
+      { "name": "The Flat Surface Rule", "body": "Continue tonal fields and rules; existing panels have no shadows or gradients.", "section": "elevation" }
+    ],
+    "dos": ["Do preserve the relationship between quiet color fields, precise line drawings, and readable engineering copy.", "Do reuse shared gutters, section rhythm, font roles, and foreground pairings.", "Do preserve visible keyboard focus and reduced-motion still artwork.", "Do identify conceptual diagrams accurately in captions and accessible titles."],
+    "donts": ["Don't replace the print-like direction with the rejected neon developer dashboard.", "Don't turn open spreads into an interchangeable card grid.", "Don't present conceptual drawings as photographs or actual board layouts.", "Don't claim the shared .dark selector implements a separate dark palette."]
+  }
+}
