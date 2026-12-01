@@ -85,6 +85,17 @@ export function SignalArt() {
 
   return <div className="signal-art">
     <canvas ref={canvasRef} aria-hidden="true" />
-    <div className="art-caption"><span>Signal, in motion.<small>A generative line study</small></span><button type="button" aria-label={paused ? 'Play artwork animation' : 'Pause artwork animation'} aria-pressed={paused} onClick={() => setPaused(!paused)} disabled={reducedMotion}>{paused || reducedMotion ? <Play size={16} /> : <Pause size={16} />}<span>{reducedMotion ? 'Still' : paused ? 'Play' : 'Pause'}</span></button></div>
+    <div className="art-caption">
+      <span>Generative line study</span>
+      <button
+        type="button"
+        aria-label={reducedMotion ? 'Artwork animation paused' : paused ? 'Play artwork animation' : 'Pause artwork animation'}
+        onClick={() => setPaused(!paused)}
+        disabled={reducedMotion}
+      >
+        {paused || reducedMotion ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        <span>{reducedMotion ? 'Paused' : paused ? 'Play' : 'Pause'}</span>
+      </button>
+    </div>
   </div>;
 }

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Howard Ding — Firmware & Embedded Systems',
-  description: 'Electrical Engineering at Waterloo. Explore Howard Ding’s STM32 firmware, sensor integration, PCB design, and field testing work. Available May–August 2027.',
+  title: 'Howard Ding — FPGA Design, Firmware & Machine Learning',
+  description: 'Howard Ding studies Electrical Engineering at Waterloo. Explore his Verilog motion controller, embedded sensing, neural networks, and flight software work.',
   icons: { icon: '/favicon.svg' },
 };
 
