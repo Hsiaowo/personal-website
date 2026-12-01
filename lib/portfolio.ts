@@ -3,7 +3,7 @@ export const profile = {
   name: 'Howard Ding',
   email: 'x6ding@uwaterloo.ca',
   github: 'https://github.com/Hsiaowo',
-  linkedin: 'https://linkedin.com/in/HowardDing',
+  linkedin: 'https://www.linkedin.com/in/howard-ding123',
   university: 'University of Waterloo',
   degree: 'Bachelor of Applied Science in Electrical Engineering, Co-op',
   educationDates: 'Expected April 2030',

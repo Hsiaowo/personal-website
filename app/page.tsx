@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Plus } from 'lucide-react';
 import { ProjectStory } from '@/components/project-story';
 import { SignalArt } from '@/components/signal-art';
@@ -7,22 +8,22 @@ export const dynamic = 'force-static';
 
 const [fpga, neuralNetwork, monitor, ...earlierProjects] = projects;
 const featured = [fpga, neuralNetwork, monitor];
-const chapters = [
-  { id: fpga.id, label: 'FPGA controller' },
-  { id: neuralNetwork.id, label: 'Neural networks' },
-  { id: monitor.id, label: 'Delirium Monitor' },
-];
-
 function ProjectPlate({ projectId }: { projectId: string }) {
   if (projectId === fpga.id) {
     return (
       <figure className="project-plate plate-logic">
-        <div className="logic-diagram" aria-hidden="true">
-          <span className="plate-source">Position commands</span>
-          <div className="logic-core"><span>Verilog RTL</span><strong>50 MHz</strong><span>3 state machines</span></div>
-          <div className="logic-outputs"><span>Axis X</span><span>Axis Y</span></div>
+        <div className="chip-drawing" aria-hidden="true">
+          <div className="chip-bus">
+            {Array.from({ length: 9 }, (_, index) => <i key={index} />)}
+          </div>
+          <div className="chip-die">
+            <i /><i /><i />
+          </div>
+          <div className="chip-bus">
+            {Array.from({ length: 9 }, (_, index) => <i key={index} />)}
+          </div>
         </div>
-        <figcaption>Illustrated signal flow · verified in ModelSim</figcaption>
+        <figcaption className="sr-only">Conceptual diagram of the FPGA motion controller’s three state machines and parallel signal traces.</figcaption>
       </figure>
     );
   }
@@ -33,11 +34,11 @@ function ProjectPlate({ projectId }: { projectId: string }) {
         <div className="neural-diagram" aria-hidden="true">
           {[3, 5, 5, 2].map((count, index) => (
             <div className="node-layer" key={index}>
-              {Array.from({ length: count }, (_, node) => <span key={node} />)}
+              {Array.from({ length: count }, (_, node) => <i key={node} />)}
             </div>
           ))}
         </div>
-        <figcaption>Illustration of a feedforward network</figcaption>
+        <figcaption className="sr-only">Conceptual illustration of nodes grouped into the layers of a feedforward neural network.</figcaption>
       </figure>
     );
   }
@@ -45,11 +46,13 @@ function ProjectPlate({ projectId }: { projectId: string }) {
   return (
     <figure className="project-plate plate-sensing">
       <div className="sensor-diagram" aria-hidden="true">
-        <div><strong>50 <span>ms</span></strong><span>Sensor sampling</span></div>
-        <div className="sample-strip"><span /><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
-        <div><strong>1 <span>s</span></strong><span>Cloud uploads</span></div>
+        <div className="sample-strip">
+          {[21, 24, 27, 23, 30, 38, 92, 58, 28, 26, 29, 20, 23, 22, 32, 70, 96, 49, 30, 25, 27, 20, 22, 26, 33, 26, 21, 25].map((sample, index) => (
+            <i key={index} style={{ blockSize: sample + '%' }} />
+          ))}
+        </div>
       </div>
-      <figcaption>Data collection intervals</figcaption>
+      <figcaption className="sr-only">Illustrative waveform for the wearable sensing project.</figcaption>
     </figure>
   );
 }
@@ -57,58 +60,61 @@ function ProjectPlate({ projectId }: { projectId: string }) {
 export default function Home() {
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header">
-        <a className="wordmark" href="#main">{profile.name}<span className="name-period">.</span></a>
-        <nav className="site-nav" aria-label="Main navigation">
-          <a href="#work">Projects</a>
-          <a href="#experience">Experience</a>
-          <a href="#about">About</a>
-          <a href="#contact" className="nav-contact">Contact</a>
-        </nav>
-      </header>
-
+      <a className="skip-link" href="#project-details-title">Skip the animation and read project details</a>
       <main id="main">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <h1 id="hero-title">Logic in<br /><span>motion.</span></h1>
-            <p>I’m Howard Ding, an Electrical Engineering student at Waterloo. My projects span FPGA design, embedded firmware, and machine learning.</p>
-            <a className="hero-link" href="#work">Explore my projects</a>
+        <ProjectStory>
+          <div className="story-scene scene-opening" data-scene aria-hidden="true">
+            <div className="scene-frame"><SignalArt /></div>
           </div>
-          <SignalArt />
-        </section>
+          <div className="story-scene scene-hero scene-title" id="intro" data-scene>
+            <div className="scene-frame">
+              <h1 tabIndex={-1}>Logic in <span>motion.</span></h1>
+              <p className="sr-only">I’m Howard Ding, an Electrical Engineering student at Waterloo. My projects span FPGA design, embedded firmware, and machine learning.</p>
+            </div>
+          </div>
+          <div className="story-scene scene-selection scene-title" id="work" data-scene>
+            <div className="scene-frame"><h2 tabIndex={-1}>Selected projects</h2></div>
+          </div>
+          {featured.map(project => (
+            <Fragment key={project.id}>
+              <div className="story-scene scene-project scene-title" id={project.id} data-scene>
+                <div className="scene-frame"><h3 tabIndex={-1}>{project.title}</h3></div>
+              </div>
+              <div className={'story-scene scene-art scene-' + project.id} id={project.id + '-art'} data-scene>
+                <div className="scene-frame"><ProjectPlate projectId={project.id} /></div>
+              </div>
+            </Fragment>
+          ))}
+        </ProjectStory>
 
-        <section id="work" className="work" aria-labelledby="work-title">
-          <div className="work-intro section-wrap">
-            <h2 id="work-title">Selected projects</h2>
-            <p>Two-axis motion control in Verilog, supervised classification, and wearable sensing on an ESP32.</p>
-          </div>
-          <ProjectStory chapters={chapters}>
-            {featured.map(project => (
-              <article
-                className={'story-panel story-' + project.id}
-                data-story-panel
-                id={project.id}
-                key={project.id}
-                tabIndex={-1}
-                aria-labelledby={project.id + '-title'}
-              >
-                <div className="story-copy">
-                  <p className="project-context">{project.category} <span aria-hidden="true">·</span> {project.dates}</p>
-                  <h3 id={project.id + '-title'}>{project.title}</h3>
-                  <p className="project-summary">{project.summary}</p>
-                  <div className="project-detail">
+        <header className="site-header">
+          <a className="wordmark" href="#main">{profile.name}<span className="name-period">.</span></a>
+          <nav className="site-nav" aria-label="Main navigation">
+            <a href="#work">Projects</a>
+            <a href="#experience">Experience</a>
+            <a href="#about">About</a>
+            <a href="#contact" className="nav-contact">Contact</a>
+          </nav>
+        </header>
+
+        <section aria-labelledby="project-details-title">
+          <div className="featured-notes" id="project-details">
+            <details className="build-notes">
+              <summary id="project-details-title">Read selected project details <Plus size={18} aria-hidden="true" /></summary>
+              <div className="featured-notes-list">
+                {featured.map(project => (
+                  <article key={project.id}>
+                    <h3>{project.title}</h3>
+                    <p className="project-context">{project.category} · {project.dates}</p>
+                    <p>{project.summary}</p>
                     <p>{project.contribution}</p>
                     <p>{project.detail}</p>
-                  </div>
-                  <ul className="tech-list" aria-label="Project technologies">
-                    {project.tags.map(tag => <li key={tag}>{tag}</li>)}
-                  </ul>
-                </div>
-                <ProjectPlate projectId={project.id} />
-              </article>
-            ))}
-          </ProjectStory>
+                    <p className="project-context">{project.tags.join(' · ')}</p>
+                  </article>
+                ))}
+              </div>
+            </details>
+          </div>
 
           <div className="more-work section-wrap">
             <h3>Earlier projects</h3>

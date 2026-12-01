@@ -1,101 +1,105 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
+
+const RINGS = 76;
+const STEPS = 160;
+const TAU = Math.PI * 2;
+const angles = Array.from({ length: STEPS + 1 }, (_, step) => step / STEPS * TAU);
 
 export function SignalArt() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const timeRef = useRef(0);
-  const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
     if (!canvas || !context) return;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover)');
+    let tilt = -0.36;
+    let target = tilt;
     let frame = 0;
-    let time = timeRef.current;
-    let last = 0;
-    let visible = true;
-    let pointer = 0;
-    let target = 0;
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    observer.observe(canvas);
-    const move = (event: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      target = ((event.clientX - rect.left) / rect.width - .5) * .6;
-    };
-    const leave = () => { target = 0; };
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerleave', leave);
-    const draw = (stamp: number) => {
-      if (!paused && !reducedMotion) frame = requestAnimationFrame(draw);
-      if (!visible || stamp - last < 32) return;
-      last = stamp;
-      const rect = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.round(rect.width * ratio);
-      const height = Math.round(rect.height * ratio);
-      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.clearRect(0, 0, rect.width, rect.height);
-      const still = paused || reducedMotion || document.hidden;
-      if (!still) time += .003;
-      timeRef.current = time;
-      pointer += ((still ? 0 : target) - pointer) * .04;
-      const scale = Math.min(rect.width / 2.8, rect.height / 2.6);
-      const tilt = -.38 + pointer;
-      for (let ring = 0; ring < 76; ring++) {
-        const phase = ring / 76 * Math.PI * 2;
+    let width = 0;
+    let height = 0;
+    const ink = getComputedStyle(canvas).color;
+
+    function paint() {
+      if (!context || !width || !height) return;
+      context.clearRect(0, 0, width, height);
+      const cos = Math.cos(tilt);
+      const sin = Math.sin(tilt);
+      const xScale = width * .44;
+      const yScale = height * .48;
+      context.strokeStyle = ink;
+      for (let ring = 0; ring < RINGS; ring++) {
+        const phase = ring / RINGS * TAU;
         context.beginPath();
-        for (let step = 0; step <= 150; step++) {
-          const angle = step / 150 * Math.PI * 2;
-          const radius = .86 + .23 * Math.cos(3 * angle + phase + time);
+        for (let step = 0; step <= STEPS; step++) {
+          const angle = angles[step];
+          const radius = .86 + .23 * Math.cos(3 * angle + phase);
           const x = radius * Math.cos(angle);
-          const y = radius * Math.sin(angle) * .76;
-          const z = .36 * Math.sin(phase + angle * 2 + time * .7);
-          const px = (x * Math.cos(tilt) - y * Math.sin(tilt)) * scale + rect.width * .52;
-          const py = (x * Math.sin(tilt) + y * Math.cos(tilt) + z) * scale + rect.height * .48;
-          if (step === 0) context.moveTo(px, py); else context.lineTo(px, py);
+          const y = radius * Math.sin(angle) * .78;
+          const z = .38 * Math.sin(phase + angle * 2);
+          const px = (x * cos - y * sin) * xScale + width * .5;
+          const py = (x * sin + y * cos + z) * yScale + height * .5;
+          if (step === 0) context.moveTo(px, py);
+          else context.lineTo(px, py);
         }
-        context.strokeStyle = ring % 5 === 0 ? 'rgba(29,67,220,.74)' : 'rgba(29,67,220,.27)';
-        context.lineWidth = ring % 5 === 0 ? .85 : .65;
+        context.globalAlpha = ring % 5 === 0 ? .82 : .32;
+        context.lineWidth = ring % 5 === 0 ? 1.1 : .72;
         context.stroke();
       }
-    };
-    const resize = new ResizeObserver(() => { if (paused || reducedMotion) draw(performance.now()); });
-    resize.observe(canvas);
-    frame = requestAnimationFrame(draw);
+    }
+
+    function resize() {
+      if (!canvas || !context) return;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      const ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint();
+      if (width && height) canvas.dataset.ready = '';
+    }
+
+    function animate() {
+      frame = 0;
+      const delta = target - tilt;
+      tilt += delta * .11;
+      paint();
+      if (Math.abs(delta) > .001 && motion.matches && !document.hidden) frame = requestAnimationFrame(animate);
+    }
+
+    function move(event: PointerEvent) {
+      if (!motion.matches || !canvas || !width) return;
+      target = -.36 + ((event.clientX - canvas.getBoundingClientRect().left) / width - .5) * .55;
+      if (!frame) frame = requestAnimationFrame(animate);
+    }
+
+    function reset() {
+      if (!motion.matches) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        tilt = -.36;
+        paint();
+      }
+    }
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    canvas.addEventListener('pointermove', move);
+    motion.addEventListener('change', reset);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      resize.disconnect();
       canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerleave', leave);
+      motion.removeEventListener('change', reset);
     };
-  }, [paused, reducedMotion]);
+  }, []);
 
-  return <div className="signal-art">
-    <canvas ref={canvasRef} aria-hidden="true" />
-    <div className="art-caption">
-      <span>Generative line study</span>
-      <button
-        type="button"
-        aria-label={reducedMotion ? 'Artwork animation paused' : paused ? 'Play artwork animation' : 'Pause artwork animation'}
-        onClick={() => setPaused(!paused)}
-        disabled={reducedMotion}
-      >
-        {paused || reducedMotion ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-        <span>{reducedMotion ? 'Paused' : paused ? 'Play' : 'Pause'}</span>
-      </button>
-    </div>
+  return <div className="signal-field" aria-hidden="true">
+    <canvas className="signal-art" ref={canvasRef} />
+    <div className="signal-fallback" />
   </div>;
 }

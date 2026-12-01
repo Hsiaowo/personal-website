@@ -1,131 +1,141 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-type Chapter = { id: string; label: string };
+const HOLD = 0.18;
+const END_HOLD = 0.45;
 
-export function ProjectStory({ chapters, children }: { chapters: Chapter[]; children: ReactNode }) {
+function ease(progress: number) {
+  const x = Math.min(1, Math.max(0, (progress - HOLD) / (1 - 2 * HOLD)));
+  return x * x * (3 - 2 * x);
+}
+
+export function ProjectStory({ children }: { children: ReactNode }) {
   const storyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number>();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const story = storyRef.current;
     const stage = stageRef.current;
-    const track = trackRef.current;
-    if (!story || !stage || !track) return;
-
-    const media = matchMedia('(min-width: 56rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference)');
-    const panels = Array.from(track.querySelectorAll<HTMLElement>('[data-story-panel]'));
+    if (!story || !stage) return;
+    const scenes = Array.from(stage.querySelectorAll<HTMLElement>('[data-scene]'));
+    const motion = matchMedia('(min-height: 26rem) and (prefers-reduced-motion: no-preference)');
+    let stride = 0;
     let frame = 0;
-    let distance = 0;
-    let travel = 0;
-    let direction = -1;
-    let lastActive: number | undefined;
+    let previous: HTMLElement[] = [];
+    let fieldIndex = -1;
+    let lastPosition = -1;
+    let surfaces: string[] = [];
 
-    function render() {
+    function paint() {
       frame = 0;
-      if (!distance || !story) return;
-      const progress = Math.max(0, Math.min(1, -story.getBoundingClientRect().top / distance));
-      story.style.setProperty('--story-shift', `${direction * progress * travel}px`);
-      story.style.setProperty('--story-progress', String(progress));
-      const current = Math.round(progress * (panels.length - 1));
-      if (current !== lastActive) {
-        lastActive = current;
-        setActive(current);
+      if (!stride || !story || !stage) return;
+      const last = scenes.length - 1;
+      const position = Math.max(0, Math.min(last, -story.getBoundingClientRect().top / stride));
+      if (position === lastPosition) return;
+      lastPosition = position;
+      const index = Math.floor(position);
+      const blend = ease(position - index);
+      const from = scenes[index];
+      const to = scenes[Math.min(index + 1, last)];
+      const current = blend === 0 || from === to ? [from] : [from, to];
+      for (const scene of previous) {
+        if (!current.includes(scene)) scene.removeAttribute('data-visible');
       }
+      previous = current;
+
+      from.setAttribute('data-visible', '');
+      from.style.setProperty('--scene-opacity', String(1 - blend));
+      from.style.setProperty('--scene-x', index === 0 ? '0%' : `${-blend * 46}%`);
+      from.style.setProperty('--scene-y', '0px');
+      if (current.length === 2) {
+        to.setAttribute('data-visible', '');
+        to.style.setProperty('--scene-opacity', String(blend));
+        to.style.setProperty('--scene-x', index === 0 ? '0%' : `${(1 - blend) * 46}%`);
+        to.style.setProperty('--scene-y', index === 0 ? `${(1 - blend) * 28}px` : '0px');
+      }
+      if (fieldIndex !== index) {
+        stage.style.setProperty('--field-from', surfaces[index]);
+        stage.style.setProperty('--field-to', surfaces[Math.min(index + 1, last)]);
+        fieldIndex = index;
+      }
+      stage.style.setProperty('--field-mix', `${blend * 100}%`);
     }
 
-    function jumpTo(index: number) {
-      if (!story || !distance || index < 0) return;
-      const start = window.scrollY + story.getBoundingClientRect().top;
-      window.scrollTo({ top: start + distance * index / (panels.length - 1), behavior: 'instant' });
-      render();
+    function schedulePaint() {
+      if (stride && !frame) frame = requestAnimationFrame(paint);
+    }
+
+    function jumpTo(hash: string) {
+      if (!stride || !story) return false;
+      const index = scenes.findIndex(scene => scene.id && hash === '#' + scene.id);
+      if (index < 0) return false;
+      const top = window.scrollY + story.getBoundingClientRect().top;
+      window.scrollTo({ top: top + stride * index, behavior: 'instant' });
+      paint();
+      return true;
     }
 
     function syncHash() {
-      jumpTo(panels.findIndex(panel => `#${panel.id}` === location.hash));
+      jumpTo(location.hash);
+    }
+
+    function handleAnchor(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || !jumpTo(link.hash)) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      document.getElementById(link.hash.slice(1))?.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true });
     }
 
     function measure() {
-      if (!story || !stage || !track) return;
-      const wasPinned = story.dataset.mode === 'horizontal';
-      story.dataset.mode = media.matches ? 'measure' : 'vertical';
-      travel = stage.clientWidth * (panels.length - 1);
-      direction = getComputedStyle(track).direction === 'rtl' ? 1 : -1;
-
-      // Compact viewports and large text get the same complete content in normal flow.
-      const fits = media.matches && travel > 0 && stage.offsetHeight <= document.documentElement.clientHeight;
-      distance = fits ? Math.round(travel * 0.7) : 0;
-      story.style.setProperty('--story-distance', `${distance}px`);
-      story.dataset.mode = fits ? 'horizontal' : 'vertical';
-      if (!fits && lastActive !== undefined) {
-        lastActive = undefined;
-        setActive(undefined);
+      if (!story || !stage) return;
+      const oldStride = stride;
+      const offset = -story.getBoundingClientRect().top;
+      const progress = oldStride ? offset / oldStride : 0;
+      if (!motion.matches) {
+        stride = 0;
+        delete story.dataset.pinned;
+        if (oldStride && progress > 0 && progress < scenes.length - 1 + END_HOLD) {
+          scenes[Math.min(Math.round(progress), scenes.length - 1)].scrollIntoView({ block: 'start' });
+        }
+        return;
       }
-      if (fits && !wasPinned) syncHash();
-      render();
+      story.dataset.pinned = '';
+      const viewport = stage.clientHeight;
+      stride = Math.round(viewport * 0.64);
+      surfaces = scenes.map(scene => getComputedStyle(scene).getPropertyValue('--scene-field').trim());
+      story.style.setProperty('--story-travel', `${stride * (scenes.length - 1 + END_HOLD)}px`);
+      fieldIndex = -1;
+      lastPosition = -1;
+      if (!oldStride) syncHash();
+      if (oldStride && oldStride !== stride && offset > 0 && progress <= scenes.length - 1 + END_HOLD) {
+        const start = window.scrollY - offset;
+        window.scrollTo({ top: start + progress * stride, behavior: 'instant' });
+      }
+      paint();
     }
 
-    function onScroll() {
-      if (distance && !frame) frame = requestAnimationFrame(render);
-    }
-
-    function onChapterClick(event: MouseEvent) {
-      if (!distance || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('[data-story-link]');
-      if (!link) return;
-      const index = panels.findIndex(panel => `#${panel.id}` === link.hash);
-      if (index < 0) return;
-      event.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-      jumpTo(index);
-      panels[index].focus({ preventScroll: true });
-    }
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('hashchange', syncHash);
-    media.addEventListener('change', measure);
-    story.addEventListener('click', onChapterClick);
     measure();
+    motion.addEventListener('change', measure);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', schedulePaint, { passive: true });
+    window.addEventListener('hashchange', syncHash);
+    document.addEventListener('click', handleAnchor);
 
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
+      motion.removeEventListener('change', measure);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', schedulePaint);
       window.removeEventListener('hashchange', syncHash);
-      media.removeEventListener('change', measure);
-      story.removeEventListener('click', onChapterClick);
-      delete story.dataset.mode;
+      document.removeEventListener('click', handleAnchor);
+      delete story.dataset.pinned;
     };
   }, []);
 
-  return (
-    <div className="project-story" ref={storyRef}>
-      <div className="story-stage" ref={stageRef}>
-        <nav className="story-nav" aria-label="Featured projects">
-          <p className="story-scroll-note">Scroll down to move across projects</p>
-          <ul>
-            {chapters.map((chapter, index) => (
-              <li key={chapter.id}>
-                <a href={`#${chapter.id}`} data-story-link aria-current={active === index ? 'location' : undefined}>
-                  {chapter.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a className="story-skip" href="#experience">Skip to experience</a>
-        </nav>
-        <div className="story-window">
-          <div className="story-track" ref={trackRef}>{children}</div>
-        </div>
-        <div className="story-progress" aria-hidden="true"><div /></div>
-      </div>
-    </div>
-  );
+  return <div className="project-story" ref={storyRef}>
+    <div className="story-stage" ref={stageRef}>{children}</div>
+  </div>;
 }
