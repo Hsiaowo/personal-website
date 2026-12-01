@@ -1,70 +1,20 @@
-import { Fragment } from 'react';
 import { Plus } from 'lucide-react';
 import { ProjectStory } from '@/components/project-story';
-import { SignalArt } from '@/components/signal-art';
+import { PlanetArt } from '@/components/planet-art';
 import { experience, profile, projects, skills } from '@/lib/portfolio';
 
 export const dynamic = 'force-static';
 
 const [fpga, neuralNetwork, monitor, ...earlierProjects] = projects;
 const featured = [fpga, neuralNetwork, monitor];
-function ProjectPlate({ projectId }: { projectId: string }) {
-  if (projectId === fpga.id) {
-    return (
-      <figure className="project-plate plate-logic">
-        <div className="chip-drawing" aria-hidden="true">
-          <div className="chip-bus">
-            {Array.from({ length: 9 }, (_, index) => <i key={index} />)}
-          </div>
-          <div className="chip-die">
-            <i /><i /><i />
-          </div>
-          <div className="chip-bus">
-            {Array.from({ length: 9 }, (_, index) => <i key={index} />)}
-          </div>
-        </div>
-        <figcaption className="sr-only">Conceptual diagram of the FPGA motion controller’s three state machines and parallel signal traces.</figcaption>
-      </figure>
-    );
-  }
-
-  if (projectId === neuralNetwork.id) {
-    return (
-      <figure className="project-plate plate-neural">
-        <div className="neural-diagram" aria-hidden="true">
-          {[3, 5, 5, 2].map((count, index) => (
-            <div className="node-layer" key={index}>
-              {Array.from({ length: count }, (_, node) => <i key={node} />)}
-            </div>
-          ))}
-        </div>
-        <figcaption className="sr-only">Conceptual illustration of nodes grouped into the layers of a feedforward neural network.</figcaption>
-      </figure>
-    );
-  }
-
-  return (
-    <figure className="project-plate plate-sensing">
-      <div className="sensor-diagram" aria-hidden="true">
-        <div className="sample-strip">
-          {[21, 24, 27, 23, 30, 38, 92, 58, 28, 26, 29, 20, 23, 22, 32, 70, 96, 49, 30, 25, 27, 20, 22, 26, 33, 26, 21, 25].map((sample, index) => (
-            <i key={index} style={{ blockSize: sample + '%' }} />
-          ))}
-        </div>
-      </div>
-      <figcaption className="sr-only">Illustrative waveform for the wearable sensing project.</figcaption>
-    </figure>
-  );
-}
-
 export default function Home() {
   return (
     <>
-      <a className="skip-link" href="#project-details-title">Skip the animation and read project details</a>
+      <a className="skip-link" href="#earlier-projects-title">Skip to earlier projects</a>
       <main id="main">
         <ProjectStory>
           <div className="story-scene scene-opening" data-scene aria-hidden="true">
-            <div className="scene-frame"><SignalArt /></div>
+            <div className="scene-frame"><PlanetArt /></div>
           </div>
           <div className="story-scene scene-hero scene-title" id="intro" data-scene>
             <div className="scene-frame">
@@ -76,14 +26,21 @@ export default function Home() {
             <div className="scene-frame"><h2 tabIndex={-1}>Selected projects</h2></div>
           </div>
           {featured.map(project => (
-            <Fragment key={project.id}>
-              <div className="story-scene scene-project scene-title" id={project.id} data-scene>
-                <div className="scene-frame"><h3 tabIndex={-1}>{project.title}</h3></div>
+            <article className="story-scene scene-project scene-title" id={project.id} key={project.id} data-scene>
+              <div className="scene-frame">
+                <div className="project-spread">
+                  <h3 tabIndex={-1}>{project.title}</h3>
+                  <div className="project-copy">
+                    <p className="project-lead">{project.summary}</p>
+                    <p>{project.contribution}</p>
+                    <p>{project.detail}</p>
+                    <ul className="project-stack" aria-label="Project technologies">
+                      {project.tags.map(tag => <li key={tag}>{tag}</li>)}
+                    </ul>
+                  </div>
+                </div>
               </div>
-              <div className={'story-scene scene-art scene-' + project.id} id={project.id + '-art'} data-scene>
-                <div className="scene-frame"><ProjectPlate projectId={project.id} /></div>
-              </div>
-            </Fragment>
+            </article>
           ))}
         </ProjectStory>
 
@@ -97,27 +54,8 @@ export default function Home() {
           </nav>
         </header>
 
-        <section aria-labelledby="project-details-title">
-          <div className="featured-notes" id="project-details">
-            <details className="build-notes">
-              <summary id="project-details-title">Read selected project details <Plus size={18} aria-hidden="true" /></summary>
-              <div className="featured-notes-list">
-                {featured.map(project => (
-                  <article key={project.id}>
-                    <h3>{project.title}</h3>
-                    <p className="project-context">{project.category} · {project.dates}</p>
-                    <p>{project.summary}</p>
-                    <p>{project.contribution}</p>
-                    <p>{project.detail}</p>
-                    <p className="project-context">{project.tags.join(' · ')}</p>
-                  </article>
-                ))}
-              </div>
-            </details>
-          </div>
-
-          <div className="more-work section-wrap">
-            <h3>Earlier projects</h3>
+        <section className="more-work section-wrap" aria-labelledby="earlier-projects-title">
+            <h3 id="earlier-projects-title" tabIndex={-1}>Earlier projects</h3>
             {earlierProjects.map(project => (
               <article className="project-row" key={project.id} id={project.id}>
                 <div>
@@ -137,7 +75,6 @@ export default function Home() {
               </article>
             ))}
             <a className="text-link" href={profile.github}>View my GitHub profile</a>
-          </div>
         </section>
 
         <section className="experience section-wrap" id="experience" aria-labelledby="experience-title">
@@ -195,7 +132,11 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="site-footer"><span>© 2026 {profile.name}</span><a href="#main">Back to top</a></footer>
+      <footer className="site-footer">
+        <span>© 2026 {profile.name}</span>
+        <a href="https://science.nasa.gov/resource/jupiter-3d-model/">Jupiter model by NASA VTAD</a>
+        <a href="#main">Back to top</a>
+      </footer>
     </>
   );
 }

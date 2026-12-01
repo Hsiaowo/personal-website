@@ -2,8 +2,9 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-const HOLD = 0.18;
-const END_HOLD = 0.45;
+const HOLD = 0.1;
+const END_HOLD = 0.48;
+const SCROLL_RESPONSE_MS = 100;
 
 function ease(progress: number) {
   const x = Math.min(1, Math.max(0, (progress - HOLD) / (1 - 2 * HOLD)));
@@ -25,13 +26,26 @@ export function ProjectStory({ children }: { children: ReactNode }) {
     let previous: HTMLElement[] = [];
     let fieldIndex = -1;
     let lastPosition = -1;
+    let renderedPosition = 0;
+    let lastTime = 0;
+    let mounted = true;
     let surfaces: string[] = [];
 
-    function paint() {
+    function paint(time = 0, immediate = false) {
       frame = 0;
       if (!stride || !story || !stage) return;
       const last = scenes.length - 1;
-      const position = Math.max(0, Math.min(last, -story.getBoundingClientRect().top / stride));
+      const target = Math.max(0, Math.min(last, -story.getBoundingClientRect().top / stride));
+      const delta = target - renderedPosition;
+      if (immediate || Math.abs(delta) > 2.5 || Math.abs(delta) < .001) {
+        renderedPosition = target;
+      } else {
+        const elapsed = lastTime ? Math.min(time - lastTime, 50) : 16;
+        renderedPosition += delta * (1 - Math.exp(-elapsed / SCROLL_RESPONSE_MS));
+      }
+      const position = renderedPosition;
+      lastTime = position === target ? 0 : time;
+      if (position !== target) frame = requestAnimationFrame(paint);
       if (position === lastPosition) return;
       lastPosition = position;
       const index = Math.floor(position);
@@ -46,12 +60,12 @@ export function ProjectStory({ children }: { children: ReactNode }) {
 
       from.setAttribute('data-visible', '');
       from.style.setProperty('--scene-opacity', String(1 - blend));
-      from.style.setProperty('--scene-x', index === 0 ? '0%' : `${-blend * 46}%`);
+      from.style.setProperty('--scene-x', index === 0 ? '0%' : `${-blend * 25}%`);
       from.style.setProperty('--scene-y', '0px');
       if (current.length === 2) {
         to.setAttribute('data-visible', '');
         to.style.setProperty('--scene-opacity', String(blend));
-        to.style.setProperty('--scene-x', index === 0 ? '0%' : `${(1 - blend) * 46}%`);
+        to.style.setProperty('--scene-x', index === 0 ? '0%' : `${(1 - blend) * 25}%`);
         to.style.setProperty('--scene-y', index === 0 ? `${(1 - blend) * 28}px` : '0px');
       }
       if (fieldIndex !== index) {
@@ -72,7 +86,8 @@ export function ProjectStory({ children }: { children: ReactNode }) {
       if (index < 0) return false;
       const top = window.scrollY + story.getBoundingClientRect().top;
       window.scrollTo({ top: top + stride * index, behavior: 'instant' });
-      paint();
+      cancelAnimationFrame(frame);
+      paint(0, true);
       return true;
     }
 
@@ -90,11 +105,14 @@ export function ProjectStory({ children }: { children: ReactNode }) {
     }
 
     function measure() {
-      if (!story || !stage) return;
+      if (!mounted || !story || !stage) return;
       const oldStride = stride;
       const offset = -story.getBoundingClientRect().top;
       const progress = oldStride ? offset / oldStride : 0;
-      if (!motion.matches) {
+      if (motion.matches) story.dataset.pinned = '';
+      const viewport = stage.clientHeight;
+      const fits = motion.matches && scenes.every(scene => scene.scrollHeight <= viewport + 2);
+      if (!fits) {
         stride = 0;
         delete story.dataset.pinned;
         if (oldStride && progress > 0 && progress < scenes.length - 1 + END_HOLD) {
@@ -102,9 +120,7 @@ export function ProjectStory({ children }: { children: ReactNode }) {
         }
         return;
       }
-      story.dataset.pinned = '';
-      const viewport = stage.clientHeight;
-      stride = Math.round(viewport * 0.64);
+      stride = Math.round(viewport * 0.76);
       surfaces = scenes.map(scene => getComputedStyle(scene).getPropertyValue('--scene-field').trim());
       story.style.setProperty('--story-travel', `${stride * (scenes.length - 1 + END_HOLD)}px`);
       fieldIndex = -1;
@@ -114,10 +130,12 @@ export function ProjectStory({ children }: { children: ReactNode }) {
         const start = window.scrollY - offset;
         window.scrollTo({ top: start + progress * stride, behavior: 'instant' });
       }
-      paint();
+      cancelAnimationFrame(frame);
+      paint(0, true);
     }
 
     measure();
+    void document.fonts?.ready.then(measure);
     motion.addEventListener('change', measure);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', schedulePaint, { passive: true });
@@ -125,6 +143,7 @@ export function ProjectStory({ children }: { children: ReactNode }) {
     document.addEventListener('click', handleAnchor);
 
     return () => {
+      mounted = false;
       cancelAnimationFrame(frame);
       motion.removeEventListener('change', measure);
       window.removeEventListener('resize', measure);

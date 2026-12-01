@@ -14,7 +14,7 @@
       "on-dark-muted": { "role": "neutral", "displayName": "Light Slate" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Main Statement", "purpose": "Large Bricolage hero heading; responsive overrides are documented in DESIGN.md." },
+      "display": { "displayName": "Main Statement", "purpose": "Bodoni Moda display and italic, reserved for the main statement." },
       "headline": { "displayName": "Section Heading", "purpose": "Balanced, tightly tracked section introductions." },
       "title": { "displayName": "Project Title", "purpose": "Primary project spread titles." },
       "body": { "displayName": "Reading Text", "purpose": "Hanken body copy and detailed engineering explanations." },

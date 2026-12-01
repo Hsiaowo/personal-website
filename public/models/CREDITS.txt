@@ -1,0 +1,8 @@
+Jupiter 3D Model
+Credit: NASA Visualization Technology Applications and Development (VTAD)
+Source: https://science.nasa.gov/resource/jupiter-3d-model/
+Source GLB: https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/j/Jupiter_1_142984.glb
+Usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+Web adaptation: Resized the embedded texture to 2048 x 1536 and converted it
+from PNG to JPEG. The original geometry, UV mapping, and material are retained.

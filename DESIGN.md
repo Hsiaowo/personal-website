@@ -12,11 +12,11 @@ colors:
   on-dark-muted: "#b9c6ce"
 typography:
   display:
-    fontFamily: "Bricolage, sans-serif"
-    fontSize: "clamp(4rem,6.7vw,6rem)"
+    fontFamily: "Bodoni Moda, Georgia, serif"
+    fontSize: "clamp(3.5rem,13vw,13rem)"
     fontWeight: 500
-    lineHeight: 0.99
-    letterSpacing: "-.035em"
+    lineHeight: 0.85
+    letterSpacing: "-.055em"
   headline:
     fontFamily: "Bricolage, sans-serif"
     fontSize: "clamp(3rem,5vw,4.7rem)"
@@ -128,7 +128,7 @@ The artwork uses its own translucent optical-blue strokes (`rgba(29,67,220,.74)`
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque, registered locally as `Bricolage`, with sans-serif fallback.
+**Display Font:** Bodoni Moda with Georgia fallback is reserved for “Logic in motion.” The italic second line carries the yellow accent. Selected Projects and other headings use Bricolage Grotesque.
 
 **Body Font:** Hanken Grotesk, registered locally as `Hanken`, with sans-serif fallback.
 
@@ -136,7 +136,7 @@ The pairing is rounded and expressive in headings, clear and steady in supportin
 
 ### Hierarchy
 
-- **Display:** the main statement uses the display token. At the intermediate breakpoint it becomes (4.5rem); mobile uses (`clamp(3.8rem,12vw,5.8rem)`).
+- **Display:** the main statement uses the display token. Its optical size is fixed at 40 for visible hairlines on the dark opening field.
 - **Headline:** section headings use the headline token, balancing lines. Mobile uses (`clamp(2.8rem,10vw,4rem)`). The contact heading has its own larger range (`clamp(4rem,7vw,6rem)`) and a mobile size (4.5rem).
 - **Title:** project spread titles use the title token. Intermediate and mobile sizes are (2.8rem), with the mobile PCB title at (2.5rem). Experience titles use (2rem) and compact project titles (1.65rem).
 - **Body:** the default body token supports continuous reading. Project summaries use (1.15rem / 1.6), reducing to the body size on mobile. Long experience copy is capped at (67ch); project summaries at (33rem).
